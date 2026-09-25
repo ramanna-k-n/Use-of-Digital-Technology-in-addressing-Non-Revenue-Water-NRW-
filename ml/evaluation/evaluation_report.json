@@ -1,0 +1,52 @@
+{
+  "model_version": "isoforest-v1-20260924",
+  "trained_at": "2026-09-24T08:40:16.161943+00:00",
+  "deployed_contamination_mode": "informed",
+  "deployed_contamination_value": 0.0868,
+  "feature_columns": [
+    "nrw_percentage",
+    "night_flow_ratio",
+    "pressure_bar",
+    "nrw_deviation_from_rolling"
+  ],
+  "feature_note": "nrw_deviation_from_rolling excludes the current observation from its own baseline, identical to the production inference computation in app/services/ai_service.py \u2014 verified consistent after a mismatch was found and fixed during review.",
+  "train_zones": 42,
+  "test_zones": 18,
+  "train_rows": 7560,
+  "test_rows": 3240,
+  "isolation_forest_label_informed": {
+    "label": "Isolation Forest \u2014 label-INFORMED contamination (0.0868)",
+    "precision": 0.9238,
+    "recall": 0.9238,
+    "f1": 0.9238,
+    "tp": 206,
+    "fp": 17,
+    "fn": 17,
+    "tn": 3000,
+    "contamination_param": 0.0868
+  },
+  "isolation_forest_label_independent": {
+    "label": "Isolation Forest \u2014 label-INDEPENDENT contamination (0.0500, fixed a priori)",
+    "precision": 0.9922,
+    "recall": 0.5695,
+    "f1": 0.7236,
+    "tp": 127,
+    "fp": 1,
+    "fn": 96,
+    "tn": 3016,
+    "contamination_param": 0.05
+  },
+  "naive_baseline": {
+    "label": "Naive threshold rule (NRW% > 15)",
+    "precision": 0.6677,
+    "recall": 0.991,
+    "f1": 0.7978,
+    "tp": 221,
+    "fp": 110,
+    "fn": 2,
+    "tn": 2907
+  },
+  "f1_delta_vs_baseline_label_informed": 0.126,
+  "f1_delta_vs_baseline_label_independent": -0.0742,
+  "contamination_methodology_note": "Two runs are reported to directly answer whether the label-informed run's result is fragile: 'label_informed' sets contamination from train_df['is_leak'].mean() (uses label distribution as a hyperparameter, though never as a fit() target); 'label_independent' fixes contamination=0.05 a priori, as a real analyst could without ever inspecting ground truth."
+}

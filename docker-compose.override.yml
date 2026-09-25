@@ -1,0 +1,46 @@
+# Docker Compose loads this file AUTOMATICALLY alongside docker-compose.yml
+# for plain `docker-compose up` — no -f flag needed. It is NOT loaded when
+# explicit -f files are passed, which is exactly how the production
+# invocation in docker-compose.prod.yml's own header comment works
+# (`docker-compose -f docker-compose.yml -f docker-compose.prod.yml up`).
+# This is standard, documented Docker Compose behavior, used deliberately
+# here rather than an override that tries to REMOVE a port mapping —
+# Compose's default merge behavior for list-valued fields like `ports` is
+# to concatenate across -f files, not replace, so an override file trying
+# to set `ports: []` to cancel out the base file would silently do
+# nothing. Flipping the default (base file = no exposed ports, this file
+# = adds them back for convenience) avoids relying on that footgun
+# entirely.
+services:
+  postgres:
+    ports:
+      - "5432:5432"
+
+  redis:
+    ports:
+      - "6379:6379"
+
+  api:
+    # Restored for local dev only (curl/Postman/Swagger UI against
+    # localhost:8000 directly) — V7 had this published unconditionally in
+    # the base file, which meant it stayed published in production too.
+    # See docker-compose.yml's api service comment.
+    ports:
+      - "8000:8000"
+    volumes:
+      # Live source for iterating without rebuilding the image. Local dev
+      # only — see docker-compose.yml's api service comment for why this
+      # must never leak into the production invocation.
+      - ./apps/api:/app
+
+  worker:
+    volumes:
+      - ./apps/api:/app
+
+  web:
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./apps/web:/app
+      - /app/node_modules
+      - /app/.next

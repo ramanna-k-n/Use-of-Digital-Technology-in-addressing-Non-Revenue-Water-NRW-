@@ -1,0 +1,128 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: smartnrw-postgres
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-smartnrw}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-smartnrw}
+      POSTGRES_DB: ${POSTGRES_DB:-smartnrw}
+    # No ports: mapping here on purpose — postgres is reachable to other
+    # containers on the same Docker network (that's how the api service
+    # connects to it) but NOT published to the host by default. Local dev
+    # convenience access (e.g. connecting from a host-installed psql/GUI
+    # tool) is restored via docker-compose.override.yml, which plain
+    # `docker-compose up` loads automatically but a production invocation
+    # using explicit -f flags does not. See docker-compose.prod.yml.
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-smartnrw} -d ${POSTGRES_DB:-smartnrw}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: smartnrw-redis
+    restart: unless-stopped
+    # Same reasoning as postgres above — no ports: mapping by default.
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  api:
+    build:
+      context: ./apps/api
+    container_name: smartnrw-api
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      # Built from the SAME POSTGRES_* variables used by the postgres
+      # service above — one source of truth, not two copies of a password
+      # that could silently drift apart. The .env.example default matches
+      # the postgres service's own default so a fresh clone with no .env
+      # customization still works, but anyone deploying beyond their own
+      # laptop should override these in .env rather than relying on the
+      # published default.
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-smartnrw}:${POSTGRES_PASSWORD:-smartnrw}@postgres:5432/${POSTGRES_DB:-smartnrw}
+      REDIS_URL: redis://redis:6379/0
+      MODEL_PATH: /app/ml_models/anomaly_model.joblib
+    # No ports: mapping here on purpose — same reasoning as postgres/redis
+    # above, and now applied consistently (V7 left this one exposed by
+    # mistake, which meant the production overlay published :8000 AND :80
+    # side by side, defeating the point of putting nginx in front of it).
+    # Local dev access is restored via docker-compose.override.yml.
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      # ml/models is NOT copied into the image by apps/api/Dockerfile —
+      # its build context is ./apps/api, and ml/models lives outside that
+      # context at the repo root — so this mount is how the trained model
+      # artifact actually reaches the container at all, in EVERY
+      # environment, not a dev convenience. What WAS a dev-only mistake,
+      # now fixed: this used to also bind-mount ./apps/api:/app itself,
+      # which overlaid the entire built image with live host source on
+      # every invocation, including the "production" one — meaning
+      # `COPY . .` in the Dockerfile never actually mattered, the image
+      # was never really immutable, and a source-code change on the host
+      # took effect without ever rebuilding the image. That mount now
+      # lives only in docker-compose.override.yml (dev hot-reload), where
+      # it belongs.
+      - ./ml/models:/app/ml_models
+
+  worker:
+    build:
+      context: ./apps/api
+    container_name: smartnrw-worker
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-smartnrw}:${POSTGRES_PASSWORD:-smartnrw}@postgres:5432/${POSTGRES_DB:-smartnrw}
+      REDIS_URL: redis://redis:6379/0
+      MODEL_PATH: /app/ml_models/anomaly_model.joblib
+    command: ["python", "app/workers/worker.py"]
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      # Same reasoning as the api service above — see its comment.
+      - ./ml/models:/app/ml_models
+
+  web:
+    build:
+      context: ./apps/web
+    container_name: smartnrw-web
+    restart: unless-stopped
+    environment:
+      NEXT_PUBLIC_API_URL: http://localhost:8000
+    # No ports: mapping here on purpose, same reasoning as postgres/redis
+    # above — restored for local dev by docker-compose.override.yml. In
+    # production, nginx (docker-compose.prod.yml) is the only exposed
+    # entry point; web is reached through it, not directly.
+    depends_on:
+      - api
+    # Dev-only bind mounts (live source + anonymous volumes protecting
+    # node_modules/.next from being shadowed by the host mount) live in
+    # docker-compose.override.yml now, not here — same class of bug as
+    # the api/worker services above: Compose concatenates volume lists
+    # across -f files rather than replacing them, so leaving these here
+    # unconditionally would overlay host source over docker-compose.prod.yml's
+    # actual production build (Dockerfile.prod's compiled .next output)
+    # every time, silently making that build pointless. No volumes:
+    # entry needed here at all for production — Dockerfile.prod's image
+    # is self-contained.
+
+volumes:
+  postgres_data:

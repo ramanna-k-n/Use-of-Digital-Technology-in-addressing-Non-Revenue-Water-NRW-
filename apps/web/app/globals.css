@@ -1,0 +1,37 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --ink: #1d2a27;
+  --muted: #6f7e78;
+  --paper: #fbfaf7;
+  --canvas: #f3f1ec;
+  --line: #d8d5ce;
+  --pine: #1e5f50;
+  --gold: #d4a84f;
+  --danger: #a24c3e;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: "Avenir Next", "Segoe UI", sans-serif;
+  letter-spacing: 0;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+::selection {
+  background: #d8e9df;
+  color: var(--ink);
+}

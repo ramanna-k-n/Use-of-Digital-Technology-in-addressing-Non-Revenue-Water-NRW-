@@ -1,0 +1,73 @@
+{
+  "version": 1,
+  "author": "SmartNRW Engineering Team",
+  "editor": "wokwi",
+  "parts": [
+    { "type": "board-esp32-devkit-c-v4", "id": "esp", "top": 0, "left": 0, "attrs": {} },
+    {
+      "type": "wokwi-potentiometer",
+      "id": "pot_pressure",
+      "top": -90,
+      "left": 180,
+      "attrs": { "label": "Pressure Transducer (0-10 bar)" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_flow_pulse",
+      "top": 120,
+      "left": 180,
+      "attrs": { "color": "blue", "label": "Flow Inlet Pulses (YF-S201)" }
+    },
+    {
+      "type": "wokwi-pushbutton",
+      "id": "btn_cons_pulse",
+      "top": 210,
+      "left": 180,
+      "attrs": { "color": "green", "label": "Consumer Meter Pulses" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_wifi",
+      "top": -80,
+      "left": -100,
+      "attrs": { "color": "green", "label": "WiFi Active" }
+    },
+    {
+      "type": "wokwi-led",
+      "id": "led_tx",
+      "top": 20,
+      "left": -100,
+      "attrs": { "color": "blue", "label": "Telemetry Ingestion" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_wifi",
+      "top": -50,
+      "left": -70,
+      "attrs": { "value": "220" }
+    },
+    {
+      "type": "wokwi-resistor",
+      "id": "r_tx",
+      "top": 50,
+      "left": -70,
+      "attrs": { "value": "220" }
+    }
+  ],
+  "connections": [
+    [ "esp:GND.1", "pot_pressure:GND", "black", [ "v0" ] ],
+    [ "esp:3V3", "pot_pressure:VCC", "red", [ "v0" ] ],
+    [ "esp:34", "pot_pressure:SIG", "orange", [ "v0" ] ],
+    [ "esp:GND.2", "btn_flow_pulse:1.r", "black", [ "v0" ] ],
+    [ "esp:27", "btn_flow_pulse:2.r", "blue", [ "v0" ] ],
+    [ "esp:GND.2", "btn_cons_pulse:1.r", "black", [ "v0" ] ],
+    [ "esp:26", "btn_cons_pulse:2.r", "green", [ "v0" ] ],
+    [ "esp:2", "r_wifi:1", "green", [ "v0" ] ],
+    [ "r_wifi:2", "led_wifi:A", "green", [ "v0" ] ],
+    [ "esp:GND.1", "led_wifi:C", "black", [ "v0" ] ],
+    [ "esp:4", "r_tx:1", "blue", [ "v0" ] ],
+    [ "r_tx:2", "led_tx:A", "blue", [ "v0" ] ],
+    [ "esp:GND.1", "led_tx:C", "black", [ "v0" ] ]
+  ],
+  "dependencies": {}
+}

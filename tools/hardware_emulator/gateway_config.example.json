@@ -1,0 +1,11 @@
+{
+  "api_url": "http://localhost:8000",
+  "device_id": "GW-EMULATOR-01",
+  "api_key": "PASTE_DEVICE_API_KEY_HERE",
+  "zone_id": "YOUR_ZONE_UUID",
+  "sensor_ids": {
+    "flow_inlet": "YOUR_FLOW_SENSOR_UUID",
+    "pressure": "YOUR_PRESSURE_SENSOR_UUID",
+    "consumer_meter": "YOUR_CONSUMPTION_SENSOR_UUID"
+  }
+}

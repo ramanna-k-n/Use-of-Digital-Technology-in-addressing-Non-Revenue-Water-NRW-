@@ -1,0 +1,75 @@
+# Production overlay. Use alongside the base docker-compose.yml, WITHOUT
+# docker-compose.override.yml (explicit -f flags mean Compose does not
+# auto-load the override file, which is what keeps postgres/redis
+# unpublished — see that file's own comment for why this matters):
+#
+#   docker-compose -f docker-compose.yml -f docker-compose.prod.yml up --build
+#
+# What actually changes vs. plain `docker-compose up`:
+# - web: builds via Dockerfile.prod (npm run build && npm run start), not
+#   `next dev`. Verified by actually running `npm run build` then
+#   `npm run start` on the host and confirming a real HTTP 200 with real
+#   page HTML, not just checking the build command's exit code. web no
+#   longer publishes port 3000 directly — only nginx (below) is exposed.
+# - postgres/redis: NOT published to the host, because this invocation
+#   does not load docker-compose.override.yml (which is what adds those
+#   port mappings back for local dev convenience). No change needs to be
+#   written here to achieve that — it's the absence of the override file
+#   that does it.
+# - nginx: reverse proxy in front of web and api (infrastructure/nginx/
+#   nginx.conf), routing / to the frontend and /api/* to the backend so
+#   only one port needs to be exposed. Verification status, stated
+#   precisely rather than implied: the config's SYNTAX was verified with
+#   the real nginx binary (`nginx -t`), which confirmed it parses
+#   correctly. Live end-to-end proxy routing (actually sending a request
+#   through a running nginx to a running backend) was attempted directly
+#   but could not be completed in this development environment — nginx's
+#   process-detaching (daemon) behavior did not behave as expected when
+#   tested outside Docker, a distinct limitation from Docker itself not
+#   being available here. This means the config is believed correct and
+#   is the standard, well-understood reverse-proxy pattern, but "syntax
+#   verified" and "traffic-tested end to end" are different claims — only
+#   the first one was achieved here.
+#
+# What this file does NOT do, stated plainly rather than implied: no TLS
+# termination (see infrastructure/nginx/nginx.conf's own comment on what
+# adding it would require), no production secret manager beyond the
+# fail-fast SECRET_KEY check, no health monitoring/alerting, no backup
+# strategy. "Production Docker mode" here means a real production
+# build, a private database, and a single reverse-proxied entry point —
+# a necessary step toward an internet-facing deployment, not the whole
+# of one.
+
+services:
+  web:
+    build:
+      context: ./apps/web
+      dockerfile: Dockerfile.prod
+      # NEXT_PUBLIC_API_URL defaults to "/api" inside Dockerfile.prod
+      # itself (same-origin, proxied by nginx below) — no build arg
+      # needs to be passed here for the standard single-host deployment
+      # this compose file targets. Only add one if the API is ever
+      # served from a different origin than the frontend.
+    # No ports: override needed here — see docker-compose.yml's web
+    # service for why. Same reasoning already applied to postgres/redis:
+    # ports: [] here would NOT remove a base-file port mapping, since
+    # Docker Compose concatenates list fields across -f files rather than
+    # replacing them. The actual fix lives in the base file (web has no
+    # ports: mapping there) and docker-compose.override.yml (which adds
+    # port 3000 back for local dev only). Almost repeated this exact
+    # mistake here after already catching and fixing it once for
+    # postgres/redis — worth remembering as a category of bug, not a
+    # one-off.
+
+  nginx:
+    image: nginx:1.27-alpine
+    container_name: smartnrw-nginx
+    restart: unless-stopped
+    ports:
+      - "80:80"
+    volumes:
+      - ./infrastructure/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    depends_on:
+      - api
+      - web
+

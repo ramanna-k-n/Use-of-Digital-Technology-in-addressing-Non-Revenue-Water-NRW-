@@ -1,0 +1,4 @@
+[wokwi]
+version = 1
+firmware = "firmware/smartnrw_gateway/smartnrw_gateway.ino"
+elf = "firmware/smartnrw_gateway/build/esp32.esp32.esp32/smartnrw_gateway.ino.elf"
