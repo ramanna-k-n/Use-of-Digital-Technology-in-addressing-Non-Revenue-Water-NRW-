@@ -8,11 +8,11 @@
 **Core Technologies:** Artificial Intelligence, Cloud Computing, IoT (ESP32 / Emulator)  
 
 **Authors (Team PRJ_318):**  
-**Darshan V**  •  **Kavana R**  •  **Lakshmanna K N**  
+**1.Ramanna K N**  **2.Y Venkata Jaya Kishore Reddy** **3.Jagadala Charleas**
 *School of Computer Science and Engineering, Presidency University, Bengaluru, India*  
 
 **Project Guide:**  
-**Dr. Sudha P**, *School of Computer Science and Engineering, Presidency University, Bengaluru*  
+**Ms. Anu Joseph**, *Assistant Professor Department of Computer Science and Engineering Presidency University Bengaluru, India*  
 
 ### 📋 Review 2 Submission Deliverables
 - 📄 **Research Paper (Word Document):** [`docs/SmartNRW_Research_Paper.docx`](docs/SmartNRW_Research_Paper.docx) / [`docs/PRJ_318_Research_Paper.docx`](docs/PRJ_318_Research_Paper.docx)
