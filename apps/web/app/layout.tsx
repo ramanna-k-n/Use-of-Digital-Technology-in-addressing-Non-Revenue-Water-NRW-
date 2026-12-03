@@ -3,8 +3,9 @@ import "./globals.css";
 import { AuthProvider } from "@/lib/auth-context";
 
 export const metadata: Metadata = {
-  title: "SmartNRW — PRJ_318",
-  description: "AI-Enabled Smart Non-Revenue Water Management System",
+  title: "Use of Digital Technology in Addressing Non-Revenue Water (NRW)",
+  description:
+    "Final review project: Use of Digital Technology in Addressing Non-Revenue Water (NRW).",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
