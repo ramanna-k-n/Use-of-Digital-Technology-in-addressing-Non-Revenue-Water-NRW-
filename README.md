@@ -14,12 +14,7 @@
 **Project Guide:**  
 **Ms. Anu Joseph**, *Assistant Professor Department of Computer Science and Engineering Presidency University Bengaluru, India*  
 
-### 📋 Review 2 Submission Deliverables
-- 📄 **Research Paper (Word Document):** [`docs/SmartNRW_Research_Paper.docx`](docs/SmartNRW_Research_Paper.docx) / [`docs/PRJ_318_Research_Paper.docx`](docs/PRJ_318_Research_Paper.docx)
-- 📝 **Research Paper (Markdown):** [`docs/RESEARCH_PAPER.md`](docs/RESEARCH_PAPER.md)
-- 📊 **Engineering Project Report (Word Document):** [`docs/PRJ_318_Report.docx`](docs/PRJ_318_Report.docx)
-- 🎤 **Review 2 Presentation & Viva Guide:** [`docs/REVIEW_2_PRESENTATION.md`](docs/REVIEW_2_PRESENTATION.md)
-- ⚙️ **Paper Generation Script:** [`scripts/generate_paper.py`](scripts/generate_paper.py)
+
 
 ### 🏗️ SmartNRW v2 Architecture & Baseline Audit (Phase 1)
 - 📋 **Current State Baseline Audit:** [`docs/CURRENT-STATE.md`](docs/CURRENT-STATE.md)
